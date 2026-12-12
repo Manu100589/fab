@@ -205,19 +205,25 @@ export const RealizationsSection: React.FC = () => {
         {/* Architectural Varied-Format Editorial Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 lg:gap-6">
           {filteredItems.map((item, idx) => {
-            const colSpanClass =
-              item.aspect === 'wide'
-                ? 'lg:col-span-6'
-                : item.aspect === 'tall'
-                ? 'lg:col-span-3'
-                : 'lg:col-span-4';
+            let colSpanClass = 'lg:col-span-6';
+            if (activeCategory === 'Tous') {
+              if (idx >= 2 && idx <= 4) colSpanClass = 'lg:col-span-4';
+              else if (idx >= 5 && idx <= 8) colSpanClass = 'lg:col-span-3';
+              else colSpanClass = 'lg:col-span-6';
+            } else if (activeCategory === 'Bâtiments') {
+              colSpanClass = idx >= 2 && idx <= 4 ? 'lg:col-span-4' : 'lg:col-span-6';
+            } else if (activeCategory === 'Études techniques') {
+              colSpanClass = 'lg:col-span-3';
+            } else {
+              colSpanClass = 'lg:col-span-6';
+            }
 
             const heightClass =
-              item.aspect === 'tall'
+              colSpanClass === 'lg:col-span-3'
                 ? 'h-[380px] sm:h-[420px]'
-                : item.aspect === 'wide'
-                ? 'h-[320px] sm:h-[380px]'
-                : 'h-[320px] sm:h-[360px]';
+                : colSpanClass === 'lg:col-span-4'
+                ? 'h-[320px] sm:h-[360px]'
+                : 'h-[340px] sm:h-[390px]';
 
             return (
               <article
