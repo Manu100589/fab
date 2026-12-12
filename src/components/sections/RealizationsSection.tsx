@@ -87,7 +87,7 @@ export const RealizationsSection: React.FC = () => {
     return () => ctx.revert();
   }, []);
 
-  // Scroll-driven pinned horizontal slider on desktop (works for EVERY category!)
+  // Scroll-driven pinned horizontal slider on ALL screen sizes (mobile, tablet, desktop)
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const track = trackRef.current;
@@ -102,9 +102,7 @@ export const RealizationsSection: React.FC = () => {
 
     if (prefersReduced) return;
 
-    const mm = gsap.matchMedia();
-
-    mm.add('(min-width: 1024px)', () => {
+    const ctx = gsap.context(() => {
       const getDistance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
       const distance = getDistance();
       if (distance <= 10) return;
@@ -121,14 +119,18 @@ export const RealizationsSection: React.FC = () => {
         scrollTrigger: {
           trigger: pinEl,
           start: 'top top',
-          end: () => `+=${Math.round(getDistance() * 0.85)}`,
+          end: () => {
+            const factor = window.innerWidth < 768 ? 0.72 : 0.85;
+            return `+=${Math.round(getDistance() * factor)}`;
+          },
           pin: true,
-          scrub: 0.8,
+          scrub: 0.75,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             setProgressPercent(Math.round(self.progress * 100));
-            const velocity = gsap.utils.clamp(-4, 4, self.getVelocity() / -600);
+            const maxSkew = window.innerWidth < 768 ? 2.5 : 4;
+            const velocity = gsap.utils.clamp(-maxSkew, maxSkew, self.getVelocity() / -600);
             quickSkew(velocity);
           },
           onScrubComplete: () => {
@@ -136,14 +138,14 @@ export const RealizationsSection: React.FC = () => {
           },
         },
       });
-    });
+    }, pinSectionRef);
 
     // Refresh downstream triggers (Methodology, CTA, Contact, Footer)
     const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
 
     return () => {
       cancelAnimationFrame(raf);
-      mm.revert();
+      ctx.revert();
       ScrollTrigger.refresh();
     };
   }, [activeCategory, filteredItems.length]);
@@ -176,15 +178,6 @@ export const RealizationsSection: React.FC = () => {
     };
   }, [lightboxIndex, filteredItems.length]);
 
-  const scrollMobileTrack = (dir: 'left' | 'right') => {
-    const vp = viewportRef.current;
-    if (!vp) return;
-    vp.scrollBy({
-      left: dir === 'right' ? 380 : -380,
-      behavior: 'smooth',
-    });
-  };
-
   const activeLightboxItem =
     lightboxIndex !== null ? filteredItems[lightboxIndex] : null;
 
@@ -200,7 +193,7 @@ export const RealizationsSection: React.FC = () => {
       >
         <div
           ref={pinSectionRef}
-          className="flex min-h-screen flex-col justify-center py-20 lg:py-24"
+          className="flex min-h-[100svh] flex-col justify-center pt-20 pb-12 sm:py-20 lg:py-24"
         >
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             {/* Header */}
@@ -258,57 +251,35 @@ export const RealizationsSection: React.FC = () => {
             </div>
 
             {/* Slider Meta & Scroll Hint */}
-            <div className="real-reveal mb-7 flex flex-wrap items-center justify-between gap-4 border border-white/15 bg-white/5 backdrop-blur-sm px-4 py-2.5 text-xs text-white/85">
+            <div className="real-reveal mb-5 sm:mb-7 flex flex-wrap items-center justify-between gap-3 border border-white/15 bg-white/5 backdrop-blur-sm px-3.5 sm:px-4 py-2.5 text-xs text-white/85">
               <div className="flex items-center gap-2.5">
                 <Camera className="h-4 w-4 text-[#F5B923] shrink-0" />
                 <span>
-                  <strong>Photographies de chantiers FAB CONSTRUCTION</strong> — Faites
-                  défiler pour parcourir la galerie ou cliquez pour agrandir.
+                  <strong>Chantiers FAB CONSTRUCTION</strong> — Faites défiler pour
+                  parcourir ou cliquez pour agrandir.
                 </span>
               </div>
 
-              <div className="flex items-center gap-4">
-                <span className="hidden lg:inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#F5B923]">
-                  <MoveHorizontal className="h-3.5 w-3.5" />
-                  <span>Défilement horizontal · {progressPercent}%</span>
-                </span>
-
-                {/* Mobile/Tablet Manual Slider Arrows */}
-                <div className="flex lg:hidden items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => scrollMobileTrack('left')}
-                    aria-label="Défiler vers la gauche"
-                    className="flex h-8 w-8 items-center justify-center border border-white/20 hover:border-[#F5B923] hover:text-[#F5B923] cursor-pointer"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => scrollMobileTrack('right')}
-                    aria-label="Défiler vers la droite"
-                    className="flex h-8 w-8 items-center justify-center border border-white/20 hover:border-[#F5B923] hover:text-[#F5B923] cursor-pointer"
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
+              <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#F5B923]">
+                <MoveHorizontal className="h-3.5 w-3.5" />
+                <span>Défilement · {progressPercent}%</span>
+              </span>
             </div>
           </div>
 
-          {/* Horizontal Slider Track Viewport */}
+          {/* Horizontal Slider Track Viewport (Scroll-Driven on All Viewports) */}
           <div
             ref={viewportRef}
-            className="w-full overflow-x-auto lg:overflow-hidden px-4 sm:px-6 lg:px-12 pb-2"
+            className="w-full overflow-hidden px-4 sm:px-6 lg:px-12 pb-2"
           >
             <div
               ref={trackRef}
-              className="flex w-max items-stretch gap-5 sm:gap-6 lg:gap-7 will-change-transform pr-8 lg:pr-24"
+              className="flex w-max items-stretch gap-4 sm:gap-6 lg:gap-7 will-change-transform pr-8 lg:pr-24"
             >
               {filteredItems.map((item, idx) => {
                 const widthClass =
                   item.aspect === 'wide'
-                    ? 'w-[82vw] sm:w-[460px] lg:w-[540px]'
+                    ? 'w-[84vw] sm:w-[460px] lg:w-[540px]'
                     : item.aspect === 'tall'
                     ? 'w-[74vw] sm:w-[330px] lg:w-[360px]'
                     : 'w-[78vw] sm:w-[400px] lg:w-[430px]';
@@ -319,7 +290,7 @@ export const RealizationsSection: React.FC = () => {
                     onClick={() => setLightboxIndex(idx)}
                     className={`real-slide-card group relative shrink-0 overflow-hidden border border-white/15 bg-[#0D1647]/90 hover:border-[#F5B923] transition-colors duration-300 cursor-pointer will-change-transform ${widthClass}`}
                   >
-                    <div className="relative h-[360px] sm:h-[410px] lg:h-[440px] w-full overflow-hidden">
+                    <div className="relative h-[300px] sm:h-[400px] lg:h-[440px] w-full overflow-hidden">
                       <img
                         src={item.image}
                         alt={`${item.title} — ${item.projectGroup}`}
@@ -364,8 +335,8 @@ export const RealizationsSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Horizontal Scroll Progress Bar (Desktop) */}
-          <div className="mx-auto mt-7 hidden lg:flex w-full max-w-7xl items-center gap-5 px-8">
+          {/* Horizontal Scroll Progress Bar (All Viewports) */}
+          <div className="mx-auto mt-5 sm:mt-7 flex w-full max-w-7xl items-center gap-4 sm:gap-5 px-4 sm:px-6 lg:px-8">
             <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-white/60">
               01
             </span>
