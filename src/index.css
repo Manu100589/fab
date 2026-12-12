@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-950: #0B1238;
+  --color-navy-900: #101A52;
+  --color-navy-800: #17246F;
+  --color-navy-700: #1E308F;
+  --color-gold-500: #F5B923;
+  --color-gold-600: #DDA210;
+  --color-surface: #F3F5F8;
+  --color-anthracite: #20242D;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+:root {
+  --fab-navy: #17246F;
+  --fab-navy-deep: #0D1647;
+  --fab-yellow: #F5B923;
+  --fab-white: #FFFFFF;
+  --fab-gray: #F3F5F8;
+  --fab-anthracite: #20242D;
+}
+
+html {
+  font-family: var(--font-sans);
+  color: var(--fab-anthracite);
+  background-color: var(--fab-gray);
+  scroll-behavior: auto;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Architectural subtle blueprint grid */
+.arch-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+.arch-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(23, 36, 111, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(23, 36, 111, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Split-line mask container */
+.line-mask {
+  overflow: hidden;
+  display: block;
+}
+
+.line-mask > span {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* 3D card perspective */
+.card-3d-wrap {
+  perspective: 1100px;
+}
+
+.card-3d-inner {
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.45s ease;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0D1647;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2C3C94;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #F5B923;
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
