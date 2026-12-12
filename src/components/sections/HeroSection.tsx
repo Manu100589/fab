@@ -3,13 +3,14 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight, ArrowUpRight, Compass } from 'lucide-react';
 import { MagneticButton } from '../ui/MagneticButton';
+import { HeroSequenceCanvas } from '../ui/HeroSequenceCanvas';
 import { scrollToSection } from '../../hooks/useSmoothScroll';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export const HeroSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
-  const bgImgRef = useRef<HTMLImageElement>(null);
+  const bgMediaRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -21,9 +22,9 @@ export const HeroSection: React.FC = () => {
       const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
 
       tl.fromTo(
-        bgImgRef.current,
-        { scale: 1.16, opacity: 0.7 },
-        { scale: 1.04, opacity: 1, duration: 1.8, ease: 'power2.out' },
+        bgMediaRef.current,
+        { scale: 1.12, opacity: 0.75 },
+        { scale: 1.03, opacity: 1, duration: 1.6, ease: 'power2.out' },
         0
       )
         .fromTo(
@@ -58,9 +59,9 @@ export const HeroSection: React.FC = () => {
         );
 
       // Scroll-driven parallax + subtle cinematic zoom
-      gsap.to(bgImgRef.current, {
+      gsap.to(bgMediaRef.current, {
         yPercent: 16,
-        scale: 1.15,
+        scale: 1.14,
         ease: 'none',
         scrollTrigger: {
           trigger: sectionRef.current,
@@ -101,19 +102,19 @@ export const HeroSection: React.FC = () => {
       ref={sectionRef}
       className="relative flex min-h-screen w-full items-center overflow-hidden bg-[#0B1238] pt-28 pb-24 text-white"
     >
-      {/* Background Photograph */}
+      {/* Full-Bleed Animated Video Sequence Background */}
       <div className="absolute inset-0 z-0 overflow-hidden">
-        <img
-          ref={bgImgRef}
-          src="/images/hero-site.webp"
-          alt="Grand chantier de construction moderne avec ingénieurs et bâtiments contemporains"
-          className="h-full w-full object-cover object-center will-change-transform"
-        />
+        <div
+          ref={bgMediaRef}
+          className="h-full w-full will-change-transform"
+        >
+          <HeroSequenceCanvas frameCount={100} fps={20} />
+        </div>
         {/* Deep Navy Architectural Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0B1238]/95 via-[#17246F]/78 to-[#0D1647]/65" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B1238] via-transparent to-[#0B1238]/55" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0B1238]/90 via-[#17246F]/68 to-[#0D1647]/50" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0B1238]/95 via-transparent to-[#0B1238]/50" />
         {/* Architectural Blueprint Grid */}
-        <div className="absolute inset-0 arch-grid-dark opacity-70" />
+        <div className="absolute inset-0 arch-grid-dark opacity-55" />
       </div>
 
       {/* Subtle Floating Architectural Graphic Markers */}
