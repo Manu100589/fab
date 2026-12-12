@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   Phone,
   Mail,
@@ -10,6 +12,8 @@ import {
 } from 'lucide-react';
 import { CONTACT_INFO, EXPERTISES } from '../../data/content';
 import { MagneticButton } from '../ui/MagneticButton';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface ContactSectionProps {
   preselectedProjectType?: string;
@@ -37,6 +41,48 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = gsap.context(() => {
+      // Unique Section 8 Transition: Opposing Split Curtain (left coordinates, right form)
+      gsap.fromTo(
+        '.contact-left-panel',
+        { x: -46, opacity: 0 },
+        {
+          x: 0,
+          opacity: 1,
+          duration: 1.0,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 74%',
+            once: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        '.contact-right-panel',
+        { x: 46, opacity: 0 },
+        {
+          x: 0,
+          opacity: 1,
+          duration: 1.0,
+          delay: 0.08,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 74%',
+            once: true,
+          },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   useEffect(() => {
     if (preselectedProjectType) {
@@ -84,7 +130,8 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
   return (
     <section
       id="contact"
-      className="relative bg-white py-24 lg:py-32 border-t border-[#17246F]/10"
+      ref={sectionRef}
+      className="relative overflow-hidden bg-white py-24 lg:py-32 border-t border-[#17246F]/10"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
@@ -106,7 +153,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
           {/* Left Column: Direct Contact Coordinates */}
-          <div className="lg:col-span-5 space-y-6">
+          <div className="contact-left-panel lg:col-span-5 space-y-6">
             <div className="bg-[#17246F] p-7 sm:p-9 text-white space-y-7 shadow-xl">
               <div className="flex items-start gap-3.5 border-b border-white/15 pb-6">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#F5B923] text-[#17246F]">
@@ -186,7 +233,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
           </div>
 
           {/* Right Column: Interactive Project Inquiry Form */}
-          <div className="lg:col-span-7">
+          <div className="contact-right-panel lg:col-span-7">
             <div className="border border-[#17246F]/15 bg-[#F3F5F8]/70 p-6 sm:p-10">
               {submitted ? (
                 <div className="py-10 text-center space-y-6">

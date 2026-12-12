@@ -1,20 +1,68 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Phone, Mail, MapPin, ArrowUpRight } from 'lucide-react';
 import { CONTACT_INFO, EXPERTISES, NAV_LINKS } from '../../data/content';
 import { scrollToSection } from '../../hooks/useSmoothScroll';
 
+gsap.registerPlugin(ScrollTrigger);
+
 export const Footer: React.FC = () => {
   const year = new Date().getFullYear();
+  const footerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = gsap.context(() => {
+      // Unique Section 9 Transition: center-out gold hairline sweep + staggered column lift
+      gsap.fromTo(
+        '.footer-gold-line',
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          duration: 1.2,
+          ease: 'power4.inOut',
+          scrollTrigger: {
+            trigger: footerRef.current,
+            start: 'top 92%',
+            once: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        '.footer-col',
+        { y: 28, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.8,
+          stagger: 0.1,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: footerRef.current,
+            start: 'top 88%',
+            once: true,
+          },
+        }
+      );
+    }, footerRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <footer className="relative bg-[#0B1238] text-white border-t border-white/10 arch-grid-dark">
+    <footer
+      ref={footerRef}
+      className="relative bg-[#0B1238] text-white border-t border-white/10 arch-grid-dark"
+    >
       {/* Top gold architectural accent bar */}
-      <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#F5B923] to-transparent opacity-70" />
+      <div className="footer-gold-line h-[2px] w-full origin-center bg-gradient-to-r from-transparent via-[#F5B923] to-transparent opacity-80" />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-12">
           {/* Brand Column */}
-          <div className="lg:col-span-4 space-y-6">
+          <div className="footer-col lg:col-span-4 space-y-6">
             <div className="flex items-center gap-3.5">
               <div className="flex h-14 w-18 items-center justify-center rounded-sm bg-white p-1.5 shadow-lg">
                 <img
@@ -47,7 +95,7 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Navigation Column */}
-          <div className="lg:col-span-2 space-y-4">
+          <div className="footer-col lg:col-span-2 space-y-4">
             <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F5B923]">
               Navigation
             </h3>
@@ -71,7 +119,7 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Services Column */}
-          <div className="lg:col-span-3 space-y-4">
+          <div className="footer-col lg:col-span-3 space-y-4">
             <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F5B923]">
               Nos Expertises
             </h3>
@@ -94,7 +142,7 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Contact Column */}
-          <div className="lg:col-span-3 space-y-4">
+          <div className="footer-col lg:col-span-3 space-y-4">
             <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F5B923]">
               Coordonnées
             </h3>

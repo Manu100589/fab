@@ -16,15 +16,32 @@ export const AboutSection: React.FC = () => {
     if (prefersReduced) return;
 
     const ctx = gsap.context(() => {
+      // Unique Section 2 Transition: architectural curtain radius morph on overlap
+      gsap.fromTo(
+        sectionRef.current,
+        { borderTopLeftRadius: '3rem', borderTopRightRadius: '3rem' },
+        {
+          borderTopLeftRadius: '0rem',
+          borderTopRightRadius: '0rem',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 95%',
+            end: 'top 25%',
+            scrub: 0.6,
+          },
+        }
+      );
+
       // Text reveal
       gsap.fromTo(
         '.about-reveal',
-        { y: 40, opacity: 0 },
+        { y: 44, opacity: 0 },
         {
           y: 0,
           opacity: 1,
           duration: 0.95,
-          stagger: 0.12,
+          stagger: 0.11,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -34,17 +51,17 @@ export const AboutSection: React.FC = () => {
         }
       );
 
-      // Clip-path image reveal
+      // Diagonal architectural polygon wipe on image
       gsap.fromTo(
         imageWrapRef.current,
-        { clipPath: 'inset(100% 0% 0% 0%)' },
+        { clipPath: 'polygon(0% 100%, 100% 88%, 100% 100%, 0% 100%)' },
         {
-          clipPath: 'inset(0% 0% 0% 0%)',
-          duration: 1.3,
+          clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)',
+          duration: 1.35,
           ease: 'power4.inOut',
           scrollTrigger: {
             trigger: imageWrapRef.current,
-            start: 'top 82%',
+            start: 'top 84%',
             once: true,
           },
         }

@@ -15,13 +15,15 @@ export const WhyChooseUsSection: React.FC = () => {
     if (prefersReduced) return;
 
     const ctx = gsap.context(() => {
+      // Unique Section 6 Transition: diagonal lift + opposing vertical counter-parallax
       gsap.fromTo(
         '.why-reveal',
-        { y: 36, opacity: 0 },
+        { x: -32, y: 24, opacity: 0 },
         {
+          x: 0,
           y: 0,
           opacity: 1,
-          duration: 0.9,
+          duration: 0.95,
           stagger: 0.1,
           ease: 'power3.out',
           scrollTrigger: {
@@ -34,11 +36,12 @@ export const WhyChooseUsSection: React.FC = () => {
 
       gsap.fromTo(
         '.commitment-card',
-        { y: 44, opacity: 0 },
+        { x: 28, y: 44, opacity: 0 },
         {
+          x: 0,
           y: 0,
           opacity: 1,
-          duration: 0.85,
+          duration: 0.9,
           stagger: 0.12,
           ease: 'power3.out',
           scrollTrigger: {
@@ -48,6 +51,30 @@ export const WhyChooseUsSection: React.FC = () => {
           },
         }
       );
+
+      // Subtle opposing counter-parallax on desktop
+      if (window.innerWidth >= 1024) {
+        gsap.to('.why-left-col', {
+          y: -26,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+        gsap.to('.commitments-grid', {
+          y: 26,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      }
     }, sectionRef);
 
     return () => ctx.revert();
@@ -62,7 +89,7 @@ export const WhyChooseUsSection: React.FC = () => {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
           {/* Left Asymmetric Editorial Anchor */}
-          <div className="lg:col-span-5 space-y-6">
+          <div className="why-left-col lg:col-span-5 space-y-6">
             <div className="why-reveal inline-flex items-center gap-3">
               <span className="h-[2px] w-8 bg-[#F5B923]" />
               <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#17246F]">

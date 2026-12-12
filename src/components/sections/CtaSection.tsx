@@ -16,9 +16,25 @@ export const CtaSection: React.FC = () => {
     if (prefersReduced) return;
 
     const ctx = gsap.context(() => {
+      // Unique Section 7 Transition: Cinema-Scope aperture expansion + blur-to-sharp reveal
+      gsap.fromTo(
+        sectionRef.current,
+        { clipPath: 'inset(7% 4% 7% 4% round 20px)' },
+        {
+          clipPath: 'inset(0% 0% 0% 0% round 0px)',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 92%',
+            end: 'top 25%',
+            scrub: 0.6,
+          },
+        }
+      );
+
       gsap.fromTo(
         bgRef.current,
-        { scale: 1.12, yPercent: -8 },
+        { scale: 1.14, yPercent: -8 },
         {
           scale: 1.0,
           yPercent: 8,
@@ -34,12 +50,13 @@ export const CtaSection: React.FC = () => {
 
       gsap.fromTo(
         '.cta-reveal',
-        { y: 36, opacity: 0 },
+        { y: 32, opacity: 0, filter: 'blur(10px)' },
         {
           y: 0,
           opacity: 1,
-          duration: 0.9,
-          stagger: 0.12,
+          filter: 'blur(0px)',
+          duration: 1.0,
+          stagger: 0.13,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: sectionRef.current,

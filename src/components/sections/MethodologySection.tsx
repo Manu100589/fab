@@ -33,20 +33,20 @@ export const MethodologySection: React.FC = () => {
         );
       }
 
-      // Progressive reveal & active state tracking per step
+      // Unique Section 5 Transition: crisp horizontal slide-in per step card + blueprint axis draw
       const stepCards = gsap.utils.toArray<HTMLElement>('.method-step-card');
       stepCards.forEach((card, idx) => {
         gsap.fromTo(
           card,
-          { y: 40, opacity: 0 },
+          { x: 44, opacity: 0 },
           {
-            y: 0,
+            x: 0,
             opacity: 1,
-            duration: 0.8,
+            duration: 0.85,
             ease: 'power3.out',
             scrollTrigger: {
               trigger: card,
-              start: 'top 80%',
+              start: 'top 82%',
               once: true,
             },
           }
