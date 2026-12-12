@@ -165,9 +165,9 @@ export const AboutSection: React.FC = () => {
               <img
                 ref={imageRef}
                 src="/images/about-engineer.webp"
-                alt="Ingénieur FAB CONSTRUCTION sur un chantier moderne"
+                alt="Équipe d’ingénieurs FAB CONSTRUCTION en gilets officiels étudiant les plans sur le terrain"
                 loading="lazy"
-                className="h-full w-full object-cover will-change-transform"
+                className="h-full w-full object-cover object-center will-change-transform"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0D1647]/70 via-transparent to-transparent" />
 
